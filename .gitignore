@@ -1,0 +1,14 @@
+# Original working materials are preserved locally and are not required by the site.
+图片素材/
+
+# Local visual QA exports.
+*-preview.png
+
+# The gallery serves optimized WebP files.
+assets/map-gallery/*.png
+
+# Local editor and OS files.
+.DS_Store
+Thumbs.db
+.vscode/
+
