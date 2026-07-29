@@ -1,5 +1,6 @@
 # Original working materials are preserved locally and are not required by the site.
 图片素材/
+视频素材/
 
 # Local visual QA exports.
 *-preview.png
@@ -11,4 +12,4 @@ assets/map-gallery/*.png
 .DS_Store
 Thumbs.db
 .vscode/
-
+transcode-videos.ps1

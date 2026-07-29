@@ -1,0 +1,302 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="llk 的个人网站：田野研究、文化遗产、地图与数字工具、教育实践。" />
+    <meta name="theme-color" content="#14231d" />
+    <title>llk — 田野、地图与数字工具</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314231d'/%3E%3Ctext x='12' y='43' fill='%23d8f061' font-family='monospace' font-size='30' font-weight='700'%3Ellk%3C/text%3E%3C/svg%3E" />
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="#top" aria-label="返回首页">
+        <span class="brand-mark">llk</span>
+        <span class="brand-note">FIELD NOTES / 2026</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <span></span><span></span>
+        <span class="sr-only">打开导航</span>
+      </button>
+      <nav class="site-nav" id="site-nav" data-nav>
+        <a href="#work">项目</a>
+        <a href="#experience">经历</a>
+        <a href="#research">成果</a>
+        <a href="#about">关于</a>
+        <a href="#wechat">公众号</a>
+        <a href="#map-gallery">地图</a>
+        <a href="#motion">影像</a>
+        <a class="nav-contact" href="mailto:674383783@qq.com">联系我 ↗</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="map-ring ring-one" aria-hidden="true"></div>
+        <div class="map-ring ring-two" aria-hidden="true"></div>
+        <div class="hero-coordinates mono" aria-hidden="true">24.8741° N · 118.6757° E</div>
+
+        <div class="hero-content">
+          <p class="eyebrow reveal">GEOGRAPHY · FIELDWORK · DIGITAL TOOLS</p>
+          <h1 class="reveal">
+            在田野、地图<br />
+            与<span class="accent-word">工具</span>之间。
+          </h1>
+          <div class="hero-bottom reveal">
+            <p class="hero-intro">
+              我是 <strong>llk</strong>。我从地方与文化遗产的真实问题出发，做田野、查资料、画地图，持续探索人与技术、教育与成长之间的连接。
+            </p>
+            <a class="round-link" href="#work" aria-label="查看代表项目">
+              <span>查看项目</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-index mono" aria-hidden="true">
+          <span>01</span><span>PROFILE</span><span>SCROLL TO EXPLORE</span>
+        </div>
+      </section>
+
+      <section class="profile-strip" aria-label="个人概览">
+        <div class="profile-cell reveal">
+          <span class="cell-label mono">BACKGROUND</span>
+          <strong>地理 × 文化遗产 × 教育</strong>
+          <p>泉州师范学院 · 2022—2026</p>
+        </div>
+        <div class="profile-cell reveal">
+          <span class="cell-label mono">METHOD</span>
+          <strong>研究 × 开发</strong>
+          <p>田野调查、GIS、数字工具开发</p>
+        </div>
+        <div class="profile-cell reveal">
+          <span class="cell-label mono">CURRENT FOCUS</span>
+          <strong>推动想法快速落地</strong>
+          <p>地图、教育与 AI 工作流</p>
+        </div>
+      </section>
+
+      <section class="section work-section" id="work">
+        <div class="section-heading reveal">
+          <div>
+            <span class="section-no mono">02 / SELECTED WORK</span>
+            <h2>这些事情，<br />共同塑造了我。</h2>
+          </div>
+          <p>从问题、行动和结果出发，展示我如何把模糊的想法和最初的冲动转变为可理解、可使用的成果。</p>
+        </div>
+
+        <article class="featured-project reveal">
+          <a class="project-visual" href="https://llk674383783.github.io/historical-map-digitization/" target="_blank" rel="noreferrer" aria-label="打开古地图数字化工具">
+            <img src="assets/georeferencing-workspace.png" alt="古地图与现代地图并置的地理配准工作界面" />
+            <span class="visual-tag mono">INDEPENDENT PROJECT · 2026</span>
+          </a>
+          <div class="project-copy">
+            <div class="project-topline mono"><span>01</span><span>TOOL / SPATIAL HUMANITIES</span></div>
+            <h3>古地图数字化工具</h3>
+            <p class="project-lead">研究古地图时，资料管理、定位标注和跨时代空间比较常常由不同软件分工。我从自己的研究需求出发，独立设计并开发了一套前端数字工具。</p>
+            <ul class="project-facts">
+              <li><span>问题</span>古地图标注与配准流程分散</li>
+              <li><span>行动</span>需求设计、前端开发、AI 辅助调试</li>
+              <li><span>产出</span>标注、共享项目库与在线配准工作流</li>
+            </ul>
+            <a class="text-link" href="https://llk674383783.github.io/historical-map-digitization/" target="_blank" rel="noreferrer">打开在线工具 <span>↗</span></a>
+          </div>
+        </article>
+
+        <div class="project-grid">
+          <article class="project-card tea-card reveal">
+            <div class="project-card-art project-photo">
+              <img src="assets/map-tea-road.png" alt="万里茶道泉州段调查路线与遗产点分布图" />
+              <span class="photo-caption mono">FIELD MAP / QUANZHOU</span>
+            </div>
+            <div class="project-card-body">
+              <div class="project-topline mono"><span>02</span><span>HERITAGE / FIELDWORK</span></div>
+              <h3>万里茶道泉州段<br />申遗前期调查</h3>
+              <p>在文献、空间与人之间寻找证据：参与历史资料考证、安溪与永春田野调查、GIS 制图、协作沟通及论文撰写。</p>
+              <div class="tags"><span>文献考证</span><span>田野调查</span><span>GIS 制图</span></div>
+            </div>
+          </article>
+
+          <article class="project-card road-card reveal">
+            <div class="project-card-art project-photo">
+              <img src="assets/map-ancient-roads.png" alt="福建古道调查路线地图" />
+              <span class="photo-caption mono">ROUTE ARCHIVE / FUJIAN</span>
+            </div>
+            <div class="project-card-body">
+              <div class="project-topline mono"><span>03</span><span>ROUTES / RESEARCH</span></div>
+              <h3>福建古道系列<br />调查研究</h3>
+              <p>参与南安、安溪、诏安等地的古道田野调查，完成文献整理、路线调查、数据整理与报告撰写。</p>
+              <div class="tags"><span>路线调查</span><span>报告撰写</span><span>发表论文</span></div>
+            </div>
+          </article>
+
+          <article class="project-card zongzi-card reveal">
+            <div class="project-card-art project-photo">
+              <img src="assets/project-zongzi.jpg" alt="万里茶道申遗起始村落赤石村景观" />
+              <span class="photo-caption mono">ANTHROPOLOGY / VILLAGE</span>
+            </div>
+            <div class="project-card-body">
+              <div class="project-topline mono"><span>04</span><span>RITUAL / FIELDWORK</span></div>
+              <h3>端午“粽子”的流动</h3>
+              <p>从一只粽子去看村庄关系，观察食物、节俗与人的往来如何在流动中被重新组织。</p>
+              <div class="tags"><span>人类学田野</span><span>村庄调研</span><span>影片拍摄</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="field-notes reveal" aria-label="田野与教学影像">
+          <figure class="field-shot field-shot-wide"><img src="assets/field-chishi-village.jpg" alt="万里茶道起始村落赤石村田野景观" /><figcaption><span class="mono">01 / PLACE</span>赤石村</figcaption></figure>
+          <figure class="field-shot"><img src="assets/field-dragon-ritual.jpg" alt="金华武义游龙灯仪式调查现场" /><figcaption><span class="mono">02 / RITUAL</span>游龙灯</figcaption></figure>
+          <figure class="field-shot"><img src="assets/teaching-internship.jpg" alt="泉州第九中学教育实习课堂" /><figcaption><span class="mono">03 / CLASSROOM</span>九中实习</figcaption></figure>
+          <figure class="field-shot field-shot-wide"><img src="assets/field-tea-research.jpg" alt="万里茶道茶园调研现场" /><figcaption><span class="mono">04 / FIELD</span>茶园调查</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="section experience-section" id="experience">
+        <div class="section-kicker reveal"><span class="section-no mono">03 / EXPERIENCE</span><span>从转专业到把问题做成工具</span></div>
+        <div class="experience-layout">
+          <div class="experience-intro reveal">
+            <h2>我的路径<br />不是一条直线。</h2>
+            <p>市场营销、地理科学、文化遗产、教育实践、数字工具开发——它们看起来分散，但都在训练同一件事：进入真实场景，理解问题，再组织资源把事情做出来。</p>
+            <figure class="experience-map" aria-label="东南沿海经历地点空间分布">
+              <img src="assets/experience-map.svg" alt="包含台湾的东南沿海市级尺度行政区轮廓与经历地点分布线稿；无文字标注" />
+            </figure>
+          </div>
+          <div class="timeline-shell" data-timeline>
+            <span class="timeline-rail" aria-hidden="true"><i data-timeline-progress></i></span>
+            <ol class="timeline">
+              <li class="timeline-event reveal"><time class="mono">2023.02</time><div><h3>转专业：市场营销 → 地理科学</h3><p>重新选择学习方向，开始建立地理、空间分析与教育的知识基础。</p></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2023.07</time><div><h3>南安向阳中学支教</h3><p>参与社会实践，第一次深入中学教学现场。</p><img src="assets/timeline-volunteer-teaching.jpg" alt="南安向阳中学支教现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2024.01</time><div><h3>福建古道（闽南段）调查与整理</h3><p>在路线、文献与遗存之间，建立田野调查的基本方法。</p><img src="assets/timeline-road-training.jpg" alt="福建古道调查与整理培训现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2024.04</time><div><h3>“薪火行动”鲤城区社科人才培育班</h3><p>参与地方社会科学人才培育与研习。</p><img src="assets/timeline-social-science.jpg" alt="鲤城区社科人才培育班现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2024.11</time><div><h3>文化遗产保护利用与管理研修班</h3><p>进一步理解文化遗产保护、利用与管理的实践框架。</p><img src="assets/heritage-training.jpg" alt="文化遗产保护利用与管理研修班现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2024.12</time><div><h3>安溪古道调查</h3><p>进入安溪开展古道路线与沿线遗存调查。</p><img src="assets/field-anxi-road.jpg" alt="安溪古道调查现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2025.01</time><div><h3>诏安古道调查</h3><p>把古道研究继续推进到新的地方现场。</p><img src="assets/timeline-zhaoan.jpg" alt="诏安县古道调查现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2025.02</time><div><h3>金华武义游龙灯仪式调查</h3><p>观察并记录地方仪式在当代社区中的延续。</p><img src="assets/field-dragon-ritual.jpg" alt="金华武义游龙灯仪式调查现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2025.04</time><div><h3>万里茶道泉州段申遗调查启动</h3><p>参与文献考证、田野调查、GIS 制图与成果写作。</p><img src="assets/field-tea-research.jpg" alt="万里茶道泉州段田野调查" /></div></li>
+              <li class="timeline-event reveal"><time class="mono">2025.04</time><div><h3>鲤城区社科人才高阶进修班</h3><p>延续地方研究与社会科学方法的学习。</p></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2025.09</time><div><h3>泉州第九中学教育实习</h3><p>承担地理教学与班主任工作，用学生反馈反复调整课程设计。</p><img src="assets/teaching-internship.jpg" alt="泉州第九中学教育实习课堂" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2025.11</time><div><h3>《端午“粽子”的流动》课题立项</h3><p>从物与人的流动出发，展开人类学田野研究。</p><img src="assets/timeline-zongzi.jpg" alt="流动的粽子村庄调研现场" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2026.03</time><div><h3>开始开发地图数字化工具</h3><p>把研究中的重复流程转化为可复用的浏览器工具。</p><img src="assets/georeferencing-workspace.png" alt="地图数字化工具开发界面" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2026.05</time><div><h3>完成本科毕业论文答辩</h3><p>以 LCP 模型和遗址对比完成泉州市古道空间研究。</p><img src="assets/paper-lcp.png" alt="本科毕业论文页面" /></div></li>
+              <li class="timeline-event reveal has-image"><time class="mono">2026.06</time><div><h3>北大“宋元泉州与世界”课程志愿工作</h3><p>参与课程现场支持，在更广阔的研究交流中继续理解泉州。</p><img src="assets/timeline-songyuan-course.jpg" alt="宋元泉州与世界课程志愿工作现场" /></div></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section research-section" id="research">
+        <div class="research-head reveal">
+          <span class="section-no mono">04 / RESEARCH OUTPUT</span>
+          <h2>把调查留下来。</h2>
+        </div>
+        <div class="publication-list">
+          <a class="publication reveal" href="https://mp.weixin.qq.com/s/TUBvrZo-rj1uE50LkaP4rg" target="_blank" rel="noreferrer"><span class="pub-index mono">01</span><img src="assets/paper-chishi.png" alt="赤石村论文页面" /><div><h3>安溪赤石村的文化价值——万里茶道南端茶源地的历史证据</h3><p>第二作者 · 《自然与文化遗产研究》</p></div><span class="pub-mark">阅读全文 ↗</span></a>
+          <a class="publication reveal" href="https://mp.weixin.qq.com/s/89Vx1O-g_qQ3ASu_dhy5Jw" target="_blank" rel="noreferrer"><span class="pub-index mono">02</span><img src="assets/paper-fuzhou-port.png" alt="福州港论文页面" /><div><h3>万里茶道后期福州港的节点功能：1862—1894 年茶叶贸易重组与对俄贸易</h3><p>第四作者 · 《自然与文化遗产研究》</p></div><span class="pub-mark">阅读全文 ↗</span></a>
+          <a class="publication reveal" href="https://mp.weixin.qq.com/s/0SSPu3fBTyqLyf3mKGk8FQ" target="_blank" rel="noreferrer"><span class="pub-index mono">03</span><img src="assets/paper-nanyong-road.png" alt="南永古驿道论文页面" /><div><h3>南永古驿道（南安段）的历史考述与田野踏勘</h3><p>独立作者 · 《泉南文化》</p></div><span class="pub-mark">阅读全文 ↗</span></a>
+          <article class="publication reveal"><span class="pub-index mono">04</span><img src="assets/paper-lcp.png" alt="本科毕业论文页面" /><div><h3>基于 LCP 模型的泉州市古道模拟与遗址对比</h3><p>本科毕业论文</p></div><span class="pub-mark">空间分析</span></article>
+        </div>
+      </section>
+
+      <section class="section about-section" id="about">
+        <div class="about-main reveal">
+          <span class="section-no mono">05 / ABOUT LLK</span>
+          <h2>我喜欢那些需要<br />先进入现场的问题。</h2>
+          <p>我具备地理信息、文化遗产研究、教育实践与数字工具开发的跨学科背景。<br class="editorial-break" />比起把自己定义成某一个固定方向，我更在意能否从真实场景中发现问题，<br class="editorial-break" />并通过调查、分析、协作和制作推动解决方案落地。</p>
+          <p>现在，我希望进入更真实的业务与项目环境，<br class="editorial-break" />继续探索人与技术、教育与成长、地方与空间之间的连接。</p>
+        </div>
+        <aside class="capability-panel reveal">
+          <div class="capability-group"><span class="mono">01 / RESEARCH</span><p>田野调查 · 深度访谈 · 文献整理 · 研究写作</p></div>
+          <div class="capability-group"><span class="mono">02 / SPATIAL</span><p>ArcGIS · QGIS · ENVI · Omap · SPSS</p></div>
+          <div class="capability-group"><span class="mono">03 / BUILD</span><p>HTML · JavaScript · Python · Codex</p></div>
+          <div class="capability-group"><span class="mono">04 / COLLABORATE</span><p>项目调研 · 跨团队沟通 · 工作流优化 · 教学</p></div>
+        </aside>
+      </section>
+
+      <section class="section wechat-section" id="wechat">
+        <div class="wechat-intro reveal">
+          <div><span class="section-no mono">06 / WECHAT JOURNAL</span><h2>2am 的<br />胡思乱想。</h2></div>
+          <div class="wechat-profile"><img src="assets/wechat-qr.jpg" alt="微信公众号二维码" /><p>这里放研究之外仍在生长的思考：教育、Gap、人与技术，以及那些暂时没有答案的问题。扫码或从下方文章进入。</p></div>
+        </div>
+        <div class="wechat-articles">
+          <a class="wechat-article reveal" href="https://mp.weixin.qq.com/s/0njjFJH6mISoVvEBs3c5bw" target="_blank" rel="noreferrer"><span class="mono">01 / EDUCATION</span><h3>那些学生写给我的话</h3><i>读文章 ↗</i></a>
+          <a class="wechat-article reveal" href="https://mp.weixin.qq.com/s/DLRUDqNTsx7NNLMVmj7cng" target="_blank" rel="noreferrer"><span class="mono">02 / FIELD NOTES</span><h3>关于稳定和 Gap，他们是这样说的</h3><i>读文章 ↗</i></a>
+          <a class="wechat-article reveal" href="https://mp.weixin.qq.com/s/7b7siXYigO-w2BriCZcc4w" target="_blank" rel="noreferrer"><span class="mono">03 / AI × EDUCATION</span><h3>如果每个学生都有一个超级教师，会是什么样的？</h3><i>读文章 ↗</i></a>
+        </div>
+      </section>
+
+      <section class="map-gallery-section" id="map-gallery">
+        <div class="map-gallery-head reveal"><span class="section-no mono">07 / MAP GALLERY</span><h2>地图不是附图，<br />也是一种叙述。</h2><p>从区域路线到村落空间，十张地图记录<br class="editorial-break" />我如何整理现场、历史与空间关系。</p></div>
+        <div class="map-gallery" data-map-gallery>
+          <figure class="map-piece map-piece-large reveal"><img loading="lazy" src="assets/map-gallery/泉州段已调查总图.webp" alt="泉州段已调查总图" /><figcaption><span class="mono">01</span>泉州段已调查总图</figcaption></figure>
+          <figure class="map-piece reveal"><img loading="lazy" src="assets/map-gallery/福建古道.webp" alt="福建古道地图" /><figcaption><span class="mono">02</span>福建古道</figcaption></figure>
+          <figure class="map-piece map-piece-tall reveal"><img loading="lazy" src="assets/map-gallery/吴殊村古道.webp" alt="吴殊村古道地图" /><figcaption><span class="mono">03</span>吴殊村古道</figcaption></figure>
+          <figure class="map-piece reveal"><img loading="lazy" src="assets/map-gallery/凡岭脚村.webp" alt="凡岭脚村地图" /><figcaption><span class="mono">04</span>凡岭脚村</figcaption></figure>
+          <figure class="map-piece map-piece-wide reveal"><img loading="lazy" src="assets/map-gallery/长坑古街聚落图.webp" alt="长坑古街聚落图" /><figcaption><span class="mono">05</span>长坑古街聚落图</figcaption></figure>
+          <figure class="map-piece reveal"><img loading="lazy" src="assets/map-gallery/富美宫区位图.webp" alt="富美宫区位图" /><figcaption><span class="mono">06</span>富美宫区位图</figcaption></figure>
+          <figure class="map-piece map-piece-large reveal"><img loading="lazy" src="assets/map-gallery/格仔店.webp" alt="格仔店地图" /><figcaption><span class="mono">07</span>格仔店</figcaption></figure>
+          <figure class="map-piece reveal"><img loading="lazy" src="assets/map-gallery/福鼎聚落图.webp" alt="福鼎聚落图" /><figcaption><span class="mono">08</span>福鼎聚落图</figcaption></figure>
+          <figure class="map-piece map-piece-wide reveal"><img loading="lazy" src="assets/map-gallery/赤石林氏入迁.webp" alt="赤石林氏入迁地图" /><figcaption><span class="mono">09</span>赤石林氏入迁</figcaption></figure>
+          <figure class="map-piece reveal"><img loading="lazy" src="assets/map-gallery/龙仙宫与昭灵宫.webp" alt="龙仙宫与昭灵宫地图" /><figcaption><span class="mono">10</span>龙仙宫与昭灵宫</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="motion-section" id="motion">
+        <div class="motion-head reveal">
+          <span class="section-no mono">08 / MOTION FOOTPRINTS</span>
+          <h2>一些地方，<br />需要动起来看。</h2>
+          <p>庙会、街道、山川与途中。短片不是完整记录，只是我经过现场时留下的一点运动、声音之外的光线与气息。</p>
+        </div>
+        <div class="motion-grid">
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/anxi-longxian.jpg" data-footprint-video><source src="assets/video-footprints/anxi-longxian.mp4" type="video/mp4" /></video><div><span class="mono">01 / RITUAL</span><h3>安溪 · 湖头龙仙宫</h3></div></article>
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/anxi-zhaoling.jpg" data-footprint-video><source src="assets/video-footprints/anxi-zhaoling.mp4" type="video/mp4" /></video><div><span class="mono">02 / RITUAL</span><h3>安溪 · 码头昭灵宫</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/anxi-chishi.jpg" data-footprint-video><source src="assets/video-footprints/anxi-chishi.mp4" type="video/mp4" /></video><div><span class="mono">03 / NIGHT</span><h3>安溪 · 赤石村</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/dehua-daiyun.jpg" data-footprint-video><source src="assets/video-footprints/dehua-daiyun.mp4" type="video/mp4" /></video><div><span class="mono">04 / MOUNTAIN</span><h3>德化 · 戴云山</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/quanzhou-zhongshan.jpg" data-footprint-video><source src="assets/video-footprints/quanzhou-zhongshan.mp4" type="video/mp4" /></video><div><span class="mono">05 / STREET</span><h3>泉州 · 中山路</h3></div></article>
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/quanzhou-xunpu.jpg" data-footprint-video><source src="assets/video-footprints/quanzhou-xunpu.mp4" type="video/mp4" /></video><div><span class="mono">06 / RITUAL</span><h3>泉州 · 蟳埔顺济宫</h3></div></article>
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/taining-dajinhu.jpg" data-footprint-video><source src="assets/video-footprints/taining-dajinhu.mp4" type="video/mp4" /></video><div><span class="mono">07 / NIGHT</span><h3>泰宁 · 大金湖</h3></div></article>
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/ganzi-lalongcuo.jpg" data-footprint-video><source src="assets/video-footprints/ganzi-lalongcuo.mp4" type="video/mp4" /></video><div><span class="mono">08 / LAKE</span><h3>甘孜州 · 拉龙措湖</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/ganzi-yala.jpg" data-footprint-video><source src="assets/video-footprints/ganzi-yala.mp4" type="video/mp4" /></video><div><span class="mono">09 / ROAD</span><h3>甘孜州 · 雅拉雪山</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/chongqing-nanbin.jpg" data-footprint-video><source src="assets/video-footprints/chongqing-nanbin.mp4" type="video/mp4" /></video><div><span class="mono">10 / CITY</span><h3>重庆 · 南滨路</h3></div></article>
+          <article class="motion-card motion-portrait reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/jinhua-dragon.jpg" data-footprint-video><source src="assets/video-footprints/jinhua-dragon.mp4" type="video/mp4" /></video><div><span class="mono">11 / FIELD</span><h3>金华 · 游龙灯</h3></div></article>
+          <article class="motion-card motion-wide reveal"><video muted loop playsinline preload="metadata" poster="assets/video-footprints/aba-g351.jpg" data-footprint-video><source src="assets/video-footprints/aba-g351.mp4" type="video/mp4" /></video><div><span class="mono">12 / ON THE ROAD</span><h3>阿坝州 · 351 国道</h3></div></article>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact">
+        <div class="contact-top reveal">
+          <p class="eyebrow">OPEN TO WORK / COLLABORATION</p>
+          <h2>如果你也在处理一个<br />真实又复杂的问题，<br /><span>我们可以聊聊。</span></h2>
+        </div>
+        <div class="contact-links reveal">
+          <a href="mailto:674383783@qq.com"><span>EMAIL</span><strong>674383783@qq.com</strong><b>↗</b></a>
+          <a href="https://github.com/llk674383783" target="_blank" rel="noreferrer"><span>GITHUB</span><strong>@llk674383783</strong><b>↗</b></a>
+        </div>
+      </section>
+    </main>
+
+    <div class="map-lightbox" data-map-lightbox aria-hidden="true" role="dialog" aria-modal="true" aria-label="地图大图预览">
+      <div class="map-lightbox-frame">
+        <img data-map-lightbox-image alt="" />
+        <div class="map-lightbox-meta"><strong data-map-lightbox-title></strong><span class="mono">再次点击关闭 · ESC</span></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© <span data-year>2026</span> llk</span>
+      <span class="mono">BUILT FROM FIELD NOTES & CURIOSITY</span>
+      <a href="#top">回到顶部 ↑</a>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
+

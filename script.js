@@ -11,6 +11,8 @@ const mapPieces = [...document.querySelectorAll('.map-piece')];
 const mapLightbox = document.querySelector('[data-map-lightbox]');
 const mapLightboxImage = document.querySelector('[data-map-lightbox-image]');
 const mapLightboxTitle = document.querySelector('[data-map-lightbox-title]');
+const footprintVideos = [...document.querySelectorAll('[data-footprint-video]')];
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 document.querySelector('[data-year]').textContent = new Date().getFullYear();
 
@@ -72,7 +74,7 @@ const closeMapLightbox = () => {
   mapLightbox.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lightbox-open');
   window.setTimeout(() => {
-    mapLightboxImage.src = '';
+    mapLightboxImage.removeAttribute('src');
     activeMapPiece?.focus({ preventScroll: true });
     activeMapPiece = null;
   }, 620);
@@ -106,6 +108,46 @@ mapPieces.forEach((piece) => {
 mapLightbox?.addEventListener('click', closeMapLightbox);
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeMapLightbox();
+});
+
+const footprintObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    const video = entry.target;
+    const card = video.closest('.motion-card');
+    if (entry.isIntersecting && !prefersReducedMotion.matches && !document.hidden) {
+      video.play().then(() => card.classList.add('is-playing')).catch(() => card.classList.remove('is-playing'));
+    } else {
+      video.pause();
+      card.classList.remove('is-playing');
+    }
+  });
+}, { threshold: 0.58 });
+
+footprintVideos.forEach((video) => footprintObserver.observe(video));
+
+const retryableImages = [...document.images].filter((image) => !image.matches('[data-map-lightbox-image]'));
+const retryImage = (image) => {
+  const retryCount = Number(image.dataset.retryCount || 0);
+  if (retryCount >= 2 || !image.getAttribute('src')) return;
+  image.dataset.retryCount = String(retryCount + 1);
+  window.setTimeout(() => {
+    const retryUrl = new URL(image.currentSrc || image.src, window.location.href);
+    retryUrl.searchParams.set('retry', String(retryCount + 1));
+    image.src = retryUrl.href;
+  }, 500 * (retryCount + 1));
+};
+retryableImages.forEach((image) => {
+  image.addEventListener('error', () => retryImage(image));
+  if (image.complete && !image.naturalWidth) retryImage(image);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    footprintVideos.forEach((video) => {
+      video.pause();
+      video.closest('.motion-card').classList.remove('is-playing');
+    });
+  }
 });
 
 let ticking = false;
