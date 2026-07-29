@@ -20,21 +20,33 @@ const updateHeader = () => {
   header.classList.toggle('scrolled', window.scrollY > 40);
 };
 
+const closeMenu = () => {
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.querySelector('.sr-only').textContent = '打开导航';
+  nav.classList.remove('open');
+  header.classList.remove('menu-active');
+  document.body.classList.remove('menu-open');
+};
+
 menuButton.addEventListener('click', () => {
   const open = menuButton.getAttribute('aria-expanded') === 'true';
   menuButton.setAttribute('aria-expanded', String(!open));
+  menuButton.querySelector('.sr-only').textContent = open ? '打开导航' : '关闭导航';
   nav.classList.toggle('open', !open);
   header.classList.toggle('menu-active', !open);
   document.body.classList.toggle('menu-open', !open);
 });
 
 navLinks.forEach((link) => {
-  link.addEventListener('click', () => {
-    menuButton.setAttribute('aria-expanded', 'false');
-    nav.classList.remove('open');
-    header.classList.remove('menu-active');
-    document.body.classList.remove('menu-open');
-  });
+  link.addEventListener('click', closeMenu);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) closeMenu();
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 980 && nav.classList.contains('open')) closeMenu();
 });
 
 const revealObserver = new IntersectionObserver((entries) => {

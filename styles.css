@@ -25,7 +25,7 @@ body {
 }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
-body.menu-open { overflow: hidden; }
+body.menu-open { overflow: hidden; overscroll-behavior: none; touch-action: none; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
 .mono { font-family: var(--mono); }
@@ -294,12 +294,15 @@ body.lightbox-open { overflow: hidden; }
   :root { --page: calc(100vw - 42px); }
   .site-header { padding-inline: 21px; }
   .menu-toggle { width: 42px; height: 42px; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 7px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 50%; }
-  .brand, .menu-toggle { position: relative; z-index: 2; }
-  .menu-toggle span:not(.sr-only) { height: 1px; width: 100%; background: currentColor; }
-  .site-nav { position: fixed; inset: 0; z-index: 1; padding: 120px 28px 50px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; color: var(--paper); background: var(--ink); font: 600 35px var(--serif); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .25s, visibility .25s; }
-  .site-nav.open { visibility: visible; opacity: 1; pointer-events: auto; }
+  .brand, .menu-toggle { position: relative; z-index: 3; }
+  .menu-toggle span:not(.sr-only) { height: 1px; width: 100%; background: currentColor; transform-origin: center; transition: transform .35s cubic-bezier(.16,1,.3,1); }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+  .site-nav { position: fixed; inset: 0; z-index: 2; width: 100vw; height: 100dvh; min-height: 100svh; padding: calc(96px + env(safe-area-inset-top)) 28px calc(38px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(14px,2.5vh,22px); overflow-y: auto; overscroll-behavior: contain; color: var(--paper); background: var(--ink); font: 600 clamp(29px,8.7vw,37px)/1.2 var(--serif); visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(-10px) scale(.99); transition: opacity .32s ease, transform .42s cubic-bezier(.16,1,.3,1), visibility .32s; }
+  .site-nav.open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; }
+  .site-nav a { width: max-content; max-width: 100%; }
   .nav-contact { margin-top: 15px; font: 500 14px var(--sans); }
-  .site-header.menu-active { color: var(--paper); background: var(--ink); }
+  .site-header.menu-active, .site-header.scrolled.menu-active { height: 82px; color: var(--paper); background: transparent; border-color: transparent; backdrop-filter: none; }
   .hero h1 { font-size: clamp(58px, 11vw, 92px); }
   .profile-strip { grid-template-columns: 1fr; }
   .profile-cell { min-height: 150px; padding: 32px 21px; border-right: 0; border-bottom: 1px solid var(--line); }
