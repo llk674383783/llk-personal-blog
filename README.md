@@ -61,9 +61,12 @@
 
 ## 双版本入口
 
-- `index.html`：GitHub Pages 默认入口，样式、脚本、图片、地图及视频从腾讯云 COS 的 `map-1259748679/llk-personal-blog/` 读取。
-- `index-local.html`：仓库资源版本，使用仓库内的 `styles.css`、`script.js` 和 `assets/`，用于对照与回退。
+- `index.html`：GitHub Pages 默认入口，使用仓库内的 `styles.css`、`script.js` 和 `assets/`。
+- `index-local.html`：仓库资源版的对照入口，与默认入口保持一致。
+- `index-cos.html`：腾讯云 COS 资源入口，样式、脚本、图片、地图及视频从 `nb-1259748679/llk-personal-blog/` 读取。
 - 图片发生瞬时网络错误时会最多自动重试两次；地图灯箱的空 `src` 占位已移除，避免浏览器把页面本身误判为失败图片。
+
+COS 静态网站入口：`https://nb-1259748679.cos-website.ap-guangzhou.myqcloud.com/`。根页面使用 `llk-personal-blog/` 相对路径加载桶内资源。
 - 当前版本可直接打开 `index.html` 浏览，已完成桌面端与手机端的布局、图片和动画检查。
 
 ## 项目文件
