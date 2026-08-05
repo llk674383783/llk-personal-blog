@@ -12,6 +12,22 @@ const mapLightbox = document.querySelector('[data-map-lightbox]');
 const mapLightboxImage = document.querySelector('[data-map-lightbox-image]');
 const mapLightboxTitle = document.querySelector('[data-map-lightbox-title]');
 const footprintVideos = [...document.querySelectorAll('[data-footprint-video]')];
+const storybook = document.querySelector('[data-storybook]');
+const storyCover = document.querySelector('[data-story-cover]');
+const storyCoverPlaceholder = document.querySelector('[data-story-cover-placeholder]');
+const storyOpen = document.querySelector('[data-story-open]');
+const storyReader = document.querySelector('[data-story-reader]');
+const storyClose = document.querySelector('[data-story-close]');
+const storyLoading = document.querySelector('[data-story-loading]');
+const storyProgress = document.querySelector('[data-story-progress]');
+const storyLoaded = document.querySelector('[data-story-loaded]');
+const storyRetry = document.querySelector('[data-story-retry]');
+const storyBook = document.querySelector('[data-story-book]');
+const storySpread = document.querySelector('[data-story-spread]');
+const storyPrev = document.querySelector('[data-story-prev]');
+const storyNext = document.querySelector('[data-story-next]');
+const storyLabel = document.querySelector('[data-story-label]');
+const storyCount = document.querySelector('[data-story-count]');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 document.querySelector('[data-year]').textContent = new Date().getFullYear();
@@ -136,6 +152,218 @@ const footprintObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.58 });
 
 footprintVideos.forEach((video) => footprintObserver.observe(video));
+
+const storyTotal = 41;
+const storyBase = storybook?.dataset.storyBase || 'assets/storybook';
+const storySources = Array.from({ length: storyTotal }, (_, index) => `${storyBase}/${index === 0 ? '00-cover' : `${String(index).padStart(2, '0')}-page`}.png`);
+const storySpreads = [{ pages: [0], label: '封面' }];
+for (let page = 1; page < storyTotal; page += 2) {
+  storySpreads.push({ pages: [page, page + 1].filter((item) => item < storyTotal), label: `${page}–${Math.min(page + 1, storyTotal - 1)} 页` });
+}
+
+let storyImages = [];
+let storyReady = false;
+let storyLoadingPromise = null;
+let storySpreadIndex = 0;
+let storyAnimating = false;
+
+const loadDeferredCover = () => {
+  if (!storyCover || storyCover.getAttribute('src')) return;
+  storyCover.loading = 'lazy';
+  storyCover.fetchPriority = 'low';
+  storyCover.addEventListener('load', () => {
+    storyCover.classList.add('is-loaded');
+    storyCoverPlaceholder?.setAttribute('hidden', '');
+  }, { once: true });
+  storyCover.src = storySources[0];
+};
+
+window.addEventListener('load', () => {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(loadDeferredCover, { timeout: 2500 });
+  } else {
+    window.setTimeout(loadDeferredCover, 900);
+  }
+}, { once: true });
+
+const fetchStoryImage = (index, attempt = 0) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.decoding = 'async';
+  image.onload = () => {
+    const finish = () => resolve(image.currentSrc || image.src);
+    if (typeof image.decode === 'function') image.decode().then(finish, finish);
+    else finish();
+  };
+  image.onerror = () => {
+    if (attempt < 2) {
+      window.setTimeout(() => {
+        fetchStoryImage(index, attempt + 1).then(resolve, reject);
+      }, 450 * (attempt + 1));
+    } else {
+      reject(new Error(`无法加载第 ${index} 张绘本图片`));
+    }
+  };
+  const url = new URL(storySources[index], window.location.href);
+  if (attempt) url.searchParams.set('retry', String(attempt));
+  image.src = url.href;
+});
+
+const updateStoryProgress = (count) => {
+  const ratio = count / storyTotal;
+  storyLoaded.textContent = String(count);
+  storyProgress.setAttribute('aria-valuenow', String(count));
+  storyProgress.querySelector('i').style.transform = `scaleX(${ratio})`;
+};
+
+const preloadStory = () => {
+  if (storyReady) return Promise.resolve();
+  if (storyLoadingPromise) return storyLoadingPromise;
+  storyRetry.hidden = true;
+  updateStoryProgress(0);
+  storyImages = new Array(storyTotal);
+  let cursor = 0;
+  let completed = 0;
+  const worker = async () => {
+    while (cursor < storyTotal) {
+      const index = cursor++;
+      storyImages[index] = await fetchStoryImage(index);
+      completed += 1;
+      updateStoryProgress(completed);
+    }
+  };
+  storyLoadingPromise = Promise.all(Array.from({ length: 6 }, worker))
+    .then(() => { storyReady = true; })
+    .finally(() => { storyLoadingPromise = null; });
+  return storyLoadingPromise;
+};
+
+const createStoryPage = (pageIndex, className = 'storybook-page') => {
+  if (pageIndex === null || pageIndex === undefined) {
+    const blank = document.createElement('div');
+    blank.className = `${className} storybook-page-blank`;
+    blank.setAttribute('aria-hidden', 'true');
+    return blank;
+  }
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = storyImages[pageIndex];
+  image.alt = pageIndex === 0 ? '《摘果子》封面' : `《摘果子》第 ${pageIndex} 页`;
+  return image;
+};
+
+const renderStoryPages = (pages, isCover = false) => {
+  storySpread.replaceChildren();
+  storySpread.classList.toggle('is-cover', isCover);
+  const baseLayer = document.createElement('div');
+  baseLayer.className = 'storybook-base-layer';
+  pages.forEach((pageIndex) => baseLayer.appendChild(createStoryPage(pageIndex)));
+  storySpread.appendChild(baseLayer);
+};
+
+const renderStorySpread = () => {
+  const spread = storySpreads[storySpreadIndex];
+  storySpread.classList.remove('opening-cover', 'closing-cover', 'is-turning');
+  renderStoryPages(spread.pages, spread.pages.length === 1);
+  storyLabel.textContent = spread.label;
+  storyCount.textContent = `${String(storySpreadIndex + 1).padStart(2, '0')} / ${String(storySpreads.length).padStart(2, '0')}`;
+  storyPrev.disabled = storySpreadIndex === 0;
+  storyNext.disabled = storySpreadIndex === storySpreads.length - 1;
+};
+
+const turnStoryPage = (direction) => {
+  if (!storyReady || storyAnimating) return;
+  const nextIndex = storySpreadIndex + direction;
+  if (nextIndex < 0 || nextIndex >= storySpreads.length) return;
+  if (prefersReducedMotion.matches) {
+    storySpreadIndex = nextIndex;
+    renderStorySpread();
+    return;
+  }
+  storyAnimating = true;
+  const current = storySpreads[storySpreadIndex];
+  const target = storySpreads[nextIndex];
+  const forward = direction > 0;
+  const openingCover = forward && current.pages.length === 1;
+  const closingCover = !forward && target.pages.length === 1;
+  const frontPage = forward ? current.pages[current.pages.length - 1] : current.pages[0];
+  const backPage = forward ? target.pages[0] : target.pages[target.pages.length - 1];
+  const intermediatePages = forward
+    ? [current.pages.length > 1 ? current.pages[0] : null, target.pages[1]]
+    : [target.pages.length > 1 ? target.pages[0] : null, current.pages[current.pages.length - 1]];
+
+  renderStoryPages(intermediatePages);
+  storySpread.classList.add('is-turning');
+  if (openingCover) storySpread.classList.add('opening-cover');
+  if (closingCover) storySpread.classList.add('closing-cover');
+  const leaf = document.createElement('div');
+  leaf.className = `storybook-turn-leaf ${forward ? 'turn-next' : 'turn-prev'}${openingCover ? ' open-cover' : ''}${closingCover ? ' close-cover' : ''}`;
+  leaf.append(
+    createStoryPage(frontPage, 'storybook-leaf-face storybook-leaf-front'),
+    createStoryPage(backPage, 'storybook-leaf-face storybook-leaf-back')
+  );
+  storySpread.appendChild(leaf);
+
+  const finishTurn = () => {
+    if (!storyAnimating) return;
+    storySpreadIndex = nextIndex;
+    storySpread.classList.remove('is-turning');
+    renderStorySpread();
+    storyAnimating = false;
+  };
+  leaf.addEventListener('animationend', finishTurn, { once: true });
+  window.setTimeout(finishTurn, openingCover || closingCover ? 900 : 840);
+};
+
+const showStoryBook = () => {
+  storySpreadIndex = 0;
+  renderStorySpread();
+  storyLoading.hidden = true;
+  storyBook.hidden = false;
+  storyClose.focus({ preventScroll: true });
+};
+
+const openStoryReader = () => {
+  storyReader.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('storybook-open');
+  footprintVideos.forEach((video) => video.pause());
+  requestAnimationFrame(() => storyReader.classList.add('is-open'));
+  if (storyReady) {
+    showStoryBook();
+    return;
+  }
+  storyBook.hidden = true;
+  storyLoading.hidden = false;
+  preloadStory().then(showStoryBook).catch(() => {
+    storyRetry.hidden = false;
+    storyLoading.querySelector('strong').textContent = '部分图片加载失败';
+  });
+};
+
+const closeStoryReader = () => {
+  storyReader.classList.remove('is-open');
+  storyReader.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('storybook-open');
+  window.setTimeout(() => storyOpen?.focus({ preventScroll: true }), 460);
+};
+
+storyOpen?.addEventListener('click', openStoryReader);
+storyClose?.addEventListener('click', closeStoryReader);
+storyRetry?.addEventListener('click', () => {
+  storyLoading.querySelector('strong').textContent = '正在加载绘本图片';
+  preloadStory().then(showStoryBook).catch(() => { storyRetry.hidden = false; });
+});
+storyPrev?.addEventListener('click', () => turnStoryPage(-1));
+storyNext?.addEventListener('click', () => turnStoryPage(1));
+storySpread?.addEventListener('click', (event) => {
+  const rect = storySpread.getBoundingClientRect();
+  turnStoryPage(event.clientX < rect.left + rect.width / 2 ? -1 : 1);
+});
+document.addEventListener('keydown', (event) => {
+  if (!storyReader?.classList.contains('is-open')) return;
+  if (event.key === 'Escape') closeStoryReader();
+  if (event.key === 'ArrowLeft') turnStoryPage(-1);
+  if (event.key === 'ArrowRight') turnStoryPage(1);
+});
 
 const retryableImages = [...document.images].filter((image) => !image.matches('[data-map-lightbox-image]'));
 const retryImage = (image) => {

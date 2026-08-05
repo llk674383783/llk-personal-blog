@@ -34,6 +34,7 @@
         <a href="#tutorials">教程</a>
         <a href="#map-gallery">地图</a>
         <a href="#motion">影像</a>
+        <a href="#storybook">绘本</a>
         <a class="nav-contact" href="mailto:674383783@qq.com">联系我 ↗</a>
       </nav>
     </header>
@@ -286,6 +287,29 @@
         </div>
       </section>
 
+      <section class="storybook-section" id="storybook" data-storybook data-story-base="assets/storybook">
+        <div class="storybook-intro reveal">
+          <span class="section-no mono">10 / AI PICTURE BOOK</span>
+          <h2>用一个故事，<br />把想法慢慢展开。</h2>
+          <div class="storybook-copy">
+            <p>绘本也是一种表达想法的方式。我尝试借助 AI，把一个念头写成故事，再让文字、画面与节奏共同完成叙述。</p>
+            <span class="mono">01 BOOK · 41 IMAGES · ON-DEMAND LOAD</span>
+          </div>
+        </div>
+        <article class="storybook-feature reveal">
+          <div class="storybook-cover-wrap">
+            <div class="storybook-cover-placeholder" data-story-cover-placeholder><span class="mono">COVER / LOADING AFTER PAGE</span></div>
+            <img data-story-cover alt="AI 故事绘本《摘果子》封面" />
+          </div>
+          <div class="storybook-meta">
+            <span class="mono">AI STORY / 2026</span>
+            <h3>摘果子</h3>
+            <p>关于出发、选择与抵达的一则短篇故事。点击后将加载完整绘本，全部准备好再开始阅读。</p>
+            <button class="storybook-read" type="button" data-story-open><span>开始阅读</span><i aria-hidden="true">→</i></button>
+          </div>
+        </article>
+      </section>
+
       <section class="contact-section" id="contact">
         <div class="contact-top reveal">
           <p class="eyebrow">OPEN TO WORK / COLLABORATION</p>
@@ -297,6 +321,30 @@
         </div>
       </section>
     </main>
+
+    <div class="storybook-reader" data-story-reader aria-hidden="true" role="dialog" aria-modal="true" aria-label="《摘果子》绘本阅读器">
+      <div class="storybook-reader-shell">
+        <header class="storybook-reader-head">
+          <div><span class="mono">AI PICTURE BOOK / 01</span><strong>摘果子</strong></div>
+          <button type="button" data-story-close aria-label="关闭绘本阅读器">关闭 ×</button>
+        </header>
+        <div class="storybook-loading" data-story-loading>
+          <span class="mono">PREPARING THE STORY</span>
+          <strong>正在加载绘本图片</strong>
+          <div class="storybook-progress" role="progressbar" aria-valuemin="0" aria-valuemax="41" aria-valuenow="0" data-story-progress><i></i></div>
+          <p><span data-story-loaded>0</span> / 41</p>
+          <button type="button" data-story-retry hidden>重新加载</button>
+        </div>
+        <div class="storybook-book" data-story-book hidden>
+          <button class="storybook-arrow storybook-prev" type="button" data-story-prev aria-label="上一页">←</button>
+          <div class="storybook-stage" data-story-stage aria-live="polite">
+            <div class="storybook-spread" data-story-spread></div>
+          </div>
+          <button class="storybook-arrow storybook-next" type="button" data-story-next aria-label="下一页">→</button>
+          <div class="storybook-reader-foot"><span class="mono" data-story-label>封面</span><span class="mono" data-story-count>01 / 21</span></div>
+        </div>
+      </div>
+    </div>
 
     <div class="map-lightbox" data-map-lightbox aria-hidden="true" role="dialog" aria-modal="true" aria-label="地图大图预览">
       <div class="map-lightbox-frame">
