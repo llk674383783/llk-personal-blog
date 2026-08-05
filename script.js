@@ -160,6 +160,9 @@ const storySpreads = [{ pages: [0], label: '封面' }];
 for (let page = 1; page < storyTotal; page += 2) {
   storySpreads.push({ pages: [page, page + 1].filter((item) => item < storyTotal), label: `${page}–${Math.min(page + 1, storyTotal - 1)} 页` });
 }
+const storyMobileSpreads = Array.from({ length: storyTotal }, (_, page) => ({ pages: [page], label: page === 0 ? '封面' : `第 ${page} 页` }));
+const storyMobileQuery = window.matchMedia('(max-width: 620px)');
+const getStorySpreads = () => storyMobileQuery.matches ? storyMobileSpreads : storySpreads;
 
 let storyImages = [];
 let storyReady = false;
@@ -261,28 +264,51 @@ const renderStoryPages = (pages, isCover = false) => {
 };
 
 const renderStorySpread = () => {
-  const spread = storySpreads[storySpreadIndex];
+  const spreads = getStorySpreads();
+  const spread = spreads[storySpreadIndex];
   storySpread.classList.remove('opening-cover', 'closing-cover', 'is-turning');
-  renderStoryPages(spread.pages, spread.pages.length === 1);
+  renderStoryPages(spread.pages, spread.pages[0] === 0);
   storyLabel.textContent = spread.label;
-  storyCount.textContent = `${String(storySpreadIndex + 1).padStart(2, '0')} / ${String(storySpreads.length).padStart(2, '0')}`;
+  storyCount.textContent = `${String(storySpreadIndex + 1).padStart(2, '0')} / ${String(spreads.length).padStart(2, '0')}`;
   storyPrev.disabled = storySpreadIndex === 0;
-  storyNext.disabled = storySpreadIndex === storySpreads.length - 1;
+  storyNext.disabled = storySpreadIndex === spreads.length - 1;
 };
 
 const turnStoryPage = (direction) => {
   if (!storyReady || storyAnimating) return;
+  const spreads = getStorySpreads();
   const nextIndex = storySpreadIndex + direction;
-  if (nextIndex < 0 || nextIndex >= storySpreads.length) return;
+  if (nextIndex < 0 || nextIndex >= spreads.length) return;
   if (prefersReducedMotion.matches) {
     storySpreadIndex = nextIndex;
     renderStorySpread();
     return;
   }
   storyAnimating = true;
-  const current = storySpreads[storySpreadIndex];
-  const target = storySpreads[nextIndex];
+  const current = spreads[storySpreadIndex];
+  const target = spreads[nextIndex];
   const forward = direction > 0;
+  if (storyMobileQuery.matches) {
+    storyAnimating = true;
+    renderStoryPages(target.pages, target.pages[0] === 0);
+    storySpread.classList.add('is-turning');
+    const leaf = document.createElement('div');
+    leaf.className = `storybook-turn-leaf ${forward ? 'turn-next' : 'turn-prev'}`;
+    leaf.append(
+      createStoryPage(current.pages[0], 'storybook-leaf-face storybook-leaf-front'),
+      createStoryPage(target.pages[0], 'storybook-leaf-face storybook-leaf-back')
+    );
+    storySpread.appendChild(leaf);
+    const finishMobileTurn = () => {
+      if (!storyAnimating) return;
+      storySpreadIndex = nextIndex;
+      storyAnimating = false;
+      renderStorySpread();
+    };
+    leaf.addEventListener('animationend', finishMobileTurn, { once: true });
+    window.setTimeout(finishMobileTurn, 840);
+    return;
+  }
   const openingCover = forward && current.pages.length === 1;
   const closingCover = !forward && target.pages.length === 1;
   const frontPage = forward ? current.pages[current.pages.length - 1] : current.pages[0];
@@ -357,6 +383,11 @@ storyNext?.addEventListener('click', () => turnStoryPage(1));
 storySpread?.addEventListener('click', (event) => {
   const rect = storySpread.getBoundingClientRect();
   turnStoryPage(event.clientX < rect.left + rect.width / 2 ? -1 : 1);
+});
+storyMobileQuery.addEventListener('change', () => {
+  if (!storyReady) return;
+  storySpreadIndex = 0;
+  renderStorySpread();
 });
 document.addEventListener('keydown', (event) => {
   if (!storyReader?.classList.contains('is-open')) return;
