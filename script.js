@@ -4,6 +4,7 @@ const nav = document.querySelector('[data-nav]');
 const revealItems = document.querySelectorAll('.reveal');
 const navLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
 const sections = [...document.querySelectorAll('main section[id]')];
+const linkedSections = sections.filter((section) => navLinks.some((link) => link.getAttribute('href') === `#${section.id}`));
 const timeline = document.querySelector('[data-timeline]');
 const timelineProgress = document.querySelector('[data-timeline-progress]');
 const timelineEvents = [...document.querySelectorAll('.timeline-event')];
@@ -29,6 +30,189 @@ const storyNext = document.querySelector('[data-story-next]');
 const storyLabel = document.querySelector('[data-story-label]');
 const storyCount = document.querySelector('[data-story-count]');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const capabilityData = [
+  ['model', '快速建立认知模型', '理解与建模', '面对陌生知识、软件或领域，能迅速抓住核心结构，通过类比迁移已有经验，并形成自己的理解框架。', 17, 16, 138, true],
+  ['learning', '模型驱动的自主学习', '理解与建模', '学习不是单纯积累知识，而是为了构建对事物的解释模型；模型建立后能够迁移到新问题。', 38, 9, 122, false],
+  ['evidence', '证据链思维', '判断与验证', '不满足于结论本身，会追问结论依据、来源可信度及不同证据之间的关系，尽量以定性与定量结合形成判断。', 61, 14, 138, true],
+  ['decompose', '复杂问题拆解', '拆解与推进', '能把模糊、开放、跨学科的问题拆成信息、调查、分析、工具、输出等多个环节。', 82, 22, 134, true],
+  ['insight', '需求洞察', '需求与情境', '不只执行别人提出的需求，而是进一步理解需求背后的真实目的、使用场景和信息获取障碍。', 89, 46, 126, true],
+  ['solution', '需求转化为解决方案', '行动与实现', '发现需求后能够迅速寻找低成本实现方式，而不是停留在分析层面。', 80, 69, 132, true],
+  ['iterate', '快速试错', '行动与实现', '有想法后倾向于先做出可用版本，再根据结果继续调整，而不是长期停留在规划阶段。', 62, 84, 108, false],
+  ['advance', '项目推进能力', '拆解与推进', '在缺乏明确标准答案时主动拆解任务、寻找资源并持续推进。', 42, 89, 136, true],
+  ['interdisciplinary', '跨学科整合', '整合与迁移', '能把地理信息、历史、文化、技术、研究方法等不同知识放进同一问题中综合使用。', 20, 82, 132, true],
+  ['workflow', '信息整合与工作流优化', '整合与迁移', '能把零散信息、工具、任务整合为清晰流程，并主动减少重复劳动。', 8, 62, 142, false],
+  ['context', '情境感知', '需求与情境', '能观察对方未明确提出的需求，在合适时机主动提供支持。', 12, 41, 108, false],
+  ['validity', '内容有效性', '判断与验证', '不把“完成任务”视为最终目标，更在意成果是否真正解决问题、是否经得起验证。', 35, 60, 122, true],
+  ['judgment', '自主判断', '判断与验证', '不盲从既有规则或权威，会主动判断一件事情是否合理、有效。', 49, 33, 108, false],
+  ['redirect', '方向修正能力', '校正与反馈', '发现原方向不适合时能够快速放弃沉没成本，重新建立方向。', 64, 52, 118, false],
+  ['explore', '开放探索', '理解与建模', '对新领域、新工具、新经历具有较高主动探索倾向。', 31, 35, 106, false],
+  ['flow', '心流能力', '投入与推进', '对真正感兴趣的问题能够持续投入，直到理解或做出自己认可的结果。', 49, 72, 104, false],
+  ['reflection', '批判性反思', '校正与反馈', '完成项目后会反过来审视项目本身的合理性，而不是只关注成果包装。', 48, 51, 116, false]
+];
+
+const capabilityEdges = [
+  ['model','learning'],['model','explore'],['model','decompose'],['model','interdisciplinary'],
+  ['learning','flow'],['learning','evidence'],['explore','interdisciplinary'],
+  ['evidence','judgment'],['evidence','reflection'],['evidence','validity'],['evidence','interdisciplinary'],
+  ['judgment','validity'],['judgment','redirect'],['reflection','validity'],['reflection','redirect'],
+  ['decompose','solution'],['decompose','workflow'],['decompose','advance'],['decompose','interdisciplinary'],
+  ['insight','context'],['insight','solution'],['insight','workflow'],
+  ['solution','iterate'],['solution','advance'],['iterate','redirect'],['iterate','advance'],
+  ['advance','workflow'],['advance','flow'],['advance','validity'],['advance','interdisciplinary'],
+  ['workflow','interdisciplinary'],['context','workflow'],['redirect','validity']
+];
+
+const capabilityPalette = [
+  ['#eef4c7','#9baa68','#fbfce9'],['#e5f2cf','#88a16d','#f7fbea'],['#f3edc8','#aa9862','#fffbea'],
+  ['#dff0dc','#71977b','#f3fbf4'],['#e6efc4','#91a362','#f8fbe7'],['#f0e8c6','#a08e5e','#fdf9e9']
+];
+
+const positionCapabilityDetail = (graph, node) => {
+  const detail = graph.querySelector('[data-capability-detail]');
+  if (!detail || window.innerWidth <= 620) return;
+  const position = graph._capabilityPositions?.get(node.dataset.node) || { x: Number(node.dataset.x) * 10, y: Number(node.dataset.y) * 8.2 };
+  if (!graph._capabilityDetailMetrics || graph._capabilityDetailMetrics.node !== node) {
+    graph._capabilityDetailMetrics = {
+      node,
+      graphWidth: graph.clientWidth,
+      graphHeight: graph.clientHeight,
+      nodeRadius: node.offsetWidth / 2,
+      detailWidth: Math.min(370, graph.clientWidth * .36),
+      detailHeight: detail.offsetHeight || 170
+    };
+  }
+  const { graphWidth, graphHeight, nodeRadius, detailWidth, detailHeight } = graph._capabilityDetailMetrics;
+  const x = position.x / 1000 * graphWidth;
+  const y = position.y / 820 * graphHeight;
+  const opensRight = x + nodeRadius + 22 + detailWidth < graphWidth - 18;
+  detail.style.left = `${opensRight ? x + nodeRadius + 18 : x - nodeRadius - 18}px`;
+  detail.style.top = `${Math.max(detailHeight / 2 + 16, Math.min(graphHeight - detailHeight / 2 - 16, y))}px`;
+  detail.style.setProperty('--detail-shift-x', opensRight ? '0' : '-100%');
+  detail.style.setProperty('--detail-origin', opensRight ? 'left' : 'right');
+};
+
+document.querySelectorAll('[data-capability-graph-host]').forEach((host) => {
+  const graph = document.createElement('div');
+  graph.className = 'capability-graph';
+  graph.dataset.capabilityGraph = '';
+  graph.innerHTML = `
+    <svg class="capability-links" viewBox="0 0 1000 820" preserveAspectRatio="none" aria-hidden="true"><g class="link-web"></g><g class="pulse-web"></g></svg>
+    <span class="network-note network-note-a mono">RELATION / TRANSFER</span><span class="network-note network-note-b mono">EVIDENCE / ACTION</span>
+    <aside class="capability-detail" data-capability-detail aria-live="polite" aria-hidden="true"><span class="mono" data-capability-cluster></span><strong data-capability-title></strong><p data-capability-description></p><button type="button" data-capability-close aria-label="关闭能力说明">×</button></aside>`;
+  const lineWeb = graph.querySelector('.link-web');
+  const pulseWeb = graph.querySelector('.pulse-web');
+  capabilityEdges.forEach(([from, to], index) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.dataset.from = from; line.dataset.to = to;
+    lineWeb.appendChild(line);
+    const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    pulse.classList.add('capability-pulse'); pulse.dataset.from = from; pulse.dataset.to = to;
+    pulse.dataset.phase = String(index / capabilityEdges.length);
+    pulse.setAttribute('r', index % 4 === 0 ? '3.2' : '2.2');
+    pulseWeb.appendChild(pulse);
+  });
+  capabilityData.forEach(([id, title, cluster, description, x, y, size, hub], index) => {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = `capability-node${hub ? ' is-hub' : ''}`;
+    node.dataset.node = id; node.dataset.cluster = cluster; node.dataset.description = description;
+    node.dataset.x = x; node.dataset.y = y; node.dataset.phase = String(index * .71);
+    node.style.setProperty('--x', x); node.style.setProperty('--y', y); node.style.setProperty('--size', `${size}px`);
+    const [nodeBg, nodeLine, nodeActive] = capabilityPalette[index % capabilityPalette.length];
+    node.style.setProperty('--node-bg', nodeBg); node.style.setProperty('--node-line', nodeLine); node.style.setProperty('--node-active', nodeActive);
+    node.textContent = title;
+    node.setAttribute('aria-expanded', 'false');
+    graph.appendChild(node);
+  });
+  const hint = document.createElement('p');
+  hint.className = 'capability-hint mono';
+  hint.innerHTML = '<span class="desktop-hint">HOVER A NODE / 查看能力说明</span><span class="mobile-hint">点击节点 / 查看能力说明</span>';
+  host.replaceWith(graph, hint);
+});
+
+const animateCapabilityGraph = (graph) => {
+  if (prefersReducedMotion.matches || window.innerWidth <= 620) return;
+  const nodes = [...graph.querySelectorAll('.capability-node')];
+  const positions = new Map();
+  const lines = [...graph.querySelectorAll('.link-web line')];
+  const pulses = [...graph.querySelectorAll('.capability-pulse')];
+  let graphVisible = false;
+  new IntersectionObserver(([entry]) => { graphVisible = entry.isIntersecting; }, { rootMargin: '180px 0px' }).observe(graph);
+  const tick = (time) => {
+    if (!document.body.contains(graph)) return;
+    if (!graphVisible || document.hidden) { requestAnimationFrame(tick); return; }
+    nodes.forEach((node) => {
+      const phase = Number(node.dataset.phase);
+      const x = Number(node.dataset.x) * 10 + Math.sin(time / 2300 + phase) * 7;
+      const y = Number(node.dataset.y) * 8.2 + Math.cos(time / 2700 + phase * 1.3) * 6;
+      positions.set(node.dataset.node, { x, y });
+      node.style.translate = `${x - Number(node.dataset.x) * 10}px ${y - Number(node.dataset.y) * 8.2}px`;
+    });
+    lines.forEach((line) => {
+      const a = positions.get(line.dataset.from); const b = positions.get(line.dataset.to);
+      line.setAttribute('x1', a.x); line.setAttribute('y1', a.y); line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+    });
+    pulses.forEach((pulse) => {
+      const a = positions.get(pulse.dataset.from); const b = positions.get(pulse.dataset.to);
+      const t = (time / 5200 + Number(pulse.dataset.phase)) % 1;
+      const eased = .5 - Math.cos(t * Math.PI) / 2;
+      pulse.setAttribute('cx', a.x + (b.x - a.x) * eased); pulse.setAttribute('cy', a.y + (b.y - a.y) * eased);
+      pulse.style.opacity = String(Math.sin(t * Math.PI) * .78);
+    });
+    graph._capabilityPositions = positions;
+    if (graph._activeNode) positionCapabilityDetail(graph, graph._activeNode);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
+document.querySelectorAll('[data-capability-graph]').forEach(animateCapabilityGraph);
+
+document.querySelectorAll('[data-capability-graph]').forEach((graph) => {
+  const nodes = [...graph.querySelectorAll('.capability-node')];
+  const detail = graph.querySelector('[data-capability-detail]');
+  const cluster = detail.querySelector('[data-capability-cluster]');
+  const title = detail.querySelector('[data-capability-title]');
+  const description = detail.querySelector('[data-capability-description]');
+  let activeNode = null;
+  window.addEventListener('resize', () => { graph._capabilityDetailMetrics = null; }, { passive: true });
+  const showCapability = (node) => {
+    activeNode?.classList.remove('is-active');
+    activeNode?.setAttribute('aria-expanded', 'false');
+    graph.querySelectorAll(`line[data-from="${activeNode?.dataset.node}"],line[data-to="${activeNode?.dataset.node}"]`).forEach((line) => line.classList.remove('is-active'));
+    activeNode = node;
+    graph._activeNode = node;
+    node.classList.add('is-active'); node.setAttribute('aria-expanded', 'true');
+    graph.querySelectorAll(`line[data-from="${node.dataset.node}"],line[data-to="${node.dataset.node}"]`).forEach((line) => line.classList.add('is-active'));
+    cluster.textContent = node.dataset.cluster;
+    title.textContent = node.textContent;
+    description.textContent = node.dataset.description;
+    detail.setAttribute('aria-hidden', 'false');
+    detail.classList.add('is-visible');
+    graph._capabilityDetailMetrics = null;
+    positionCapabilityDetail(graph, node);
+  };
+  const hideCapability = () => {
+    if (!activeNode) return;
+    graph.querySelectorAll(`line[data-from="${activeNode.dataset.node}"],line[data-to="${activeNode.dataset.node}"]`).forEach((line) => line.classList.remove('is-active'));
+    activeNode.classList.remove('is-active'); activeNode.setAttribute('aria-expanded', 'false');
+    activeNode = null;
+    graph._activeNode = null;
+    detail.classList.remove('is-visible'); detail.setAttribute('aria-hidden', 'true');
+  };
+  nodes.forEach((node) => {
+    node.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showCapability(node); });
+    node.addEventListener('mouseleave', () => { if (window.matchMedia('(hover: hover)').matches) hideCapability(); });
+    node.addEventListener('focus', () => { if (window.matchMedia('(hover: hover)').matches) showCapability(node); });
+    node.addEventListener('blur', hideCapability);
+    node.addEventListener('click', () => {
+      if (window.matchMedia('(hover: hover)').matches) return;
+      activeNode === node ? hideCapability() : showCapability(node);
+    });
+  });
+  detail.querySelector('[data-capability-close]').addEventListener('click', hideCapability);
+});
 
 document.querySelector('[data-year]').textContent = new Date().getFullYear();
 
@@ -76,17 +260,18 @@ const revealObserver = new IntersectionObserver((entries) => {
 
 revealItems.forEach((item) => revealObserver.observe(item));
 
-const sectionObserver = new IntersectionObserver((entries) => {
-  const visible = entries
-    .filter((entry) => entry.isIntersecting)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-  if (!visible) return;
-  navLinks.forEach((link) => {
-    link.classList.toggle('active', link.getAttribute('href') === `#${visible.target.id}`);
-  });
-}, { rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.25, 0.6] });
-
-sections.forEach((section) => sectionObserver.observe(section));
+const updateActiveNav = () => {
+  const probe = Math.max(92, window.innerHeight * .32);
+  const activeSection = linkedSections.find((section) => {
+    const rect = section.getBoundingClientRect();
+    return rect.top <= probe && rect.bottom > probe;
+  }) || linkedSections.reduce((closest, section) => {
+    const distance = Math.abs(section.getBoundingClientRect().top - probe);
+    return !closest || distance < closest.distance ? { section, distance } : closest;
+  }, null)?.section;
+  if (!activeSection) return;
+  navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${activeSection.id}`));
+};
 
 const eventObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => entry.target.classList.toggle('is-active', entry.isIntersecting));
@@ -447,6 +632,7 @@ const updatePage = () => {
   ticking = true;
   requestAnimationFrame(() => {
     updateHeader();
+    updateActiveNav();
     updateTimeline();
     updateMapGallery();
     ticking = false;
@@ -456,5 +642,6 @@ const updatePage = () => {
 window.addEventListener('scroll', updatePage, { passive: true });
 window.addEventListener('resize', updatePage, { passive: true });
 updateHeader();
+updateActiveNav();
 updateTimeline();
 updateMapGallery();
