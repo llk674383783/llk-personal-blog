@@ -70,7 +70,7 @@ const capabilityPalette = [
 
 const positionCapabilityDetail = (graph, node) => {
   const detail = graph.querySelector('[data-capability-detail]');
-  if (!detail || window.innerWidth <= 620) return;
+  if (!detail) return;
   const position = graph._capabilityPositions?.get(node.dataset.node) || { x: Number(node.dataset.x) * 10, y: Number(node.dataset.y) * 8.2 };
   if (!graph._capabilityDetailMetrics || graph._capabilityDetailMetrics.node !== node) {
     graph._capabilityDetailMetrics = {
@@ -78,7 +78,7 @@ const positionCapabilityDetail = (graph, node) => {
       graphWidth: graph.clientWidth,
       graphHeight: graph.clientHeight,
       nodeRadius: node.offsetWidth / 2,
-      detailWidth: Math.min(370, graph.clientWidth * .36),
+      detailWidth: detail.offsetWidth || Math.min(370, graph.clientWidth * .36),
       detailHeight: detail.offsetHeight || 170
     };
   }
@@ -127,21 +127,81 @@ document.querySelectorAll('[data-capability-graph-host]').forEach((host) => {
   });
   const hint = document.createElement('p');
   hint.className = 'capability-hint mono';
-  hint.innerHTML = '<span class="desktop-hint">HOVER A NODE / 查看能力说明</span><span class="mobile-hint">点击节点 / 查看能力说明</span>';
-  host.replaceWith(graph, hint);
+  hint.innerHTML = '<span class="desktop-hint">HOVER A NODE / 查看能力说明</span><span class="mobile-hint">拖动画布 · 点击节点 / 查看能力说明</span>';
+  const viewport = document.createElement('div');
+  viewport.className = 'capability-viewport';
+  viewport.dataset.capabilityViewport = '';
+  viewport.tabIndex = 0;
+  viewport.setAttribute('aria-label', '可拖动的能力脉络图');
+  viewport.appendChild(graph);
+  host.replaceWith(viewport, hint);
+});
+
+document.querySelectorAll('[data-capability-viewport]').forEach((viewport) => {
+  const graph = viewport.querySelector('[data-capability-graph]');
+  let panX = 0; let panY = 0; let startX = 0; let startY = 0; let originX = 0; let originY = 0; let dragging = false; let moved = false;
+  const clampPan = () => {
+    const minX = Math.min(0, viewport.clientWidth - graph.offsetWidth);
+    const minY = Math.min(0, viewport.clientHeight - graph.offsetHeight);
+    panX = Math.max(minX, Math.min(0, panX));
+    panY = Math.max(minY, Math.min(0, panY));
+    graph.style.setProperty('--pan-x', `${panX}px`);
+    graph.style.setProperty('--pan-y', `${panY}px`);
+  };
+  const centerCanvas = () => {
+    if (window.innerWidth > 620) { panX = 0; panY = 0; clampPan(); return; }
+    panX = (viewport.clientWidth - graph.offsetWidth) / 2;
+    panY = (viewport.clientHeight - graph.offsetHeight) / 2;
+    clampPan();
+  };
+  requestAnimationFrame(centerCanvas);
+  viewport.addEventListener('pointerdown', (event) => {
+    if (window.innerWidth > 620 || event.button !== 0) return;
+    dragging = true; moved = false; startX = event.clientX; startY = event.clientY; originX = panX; originY = panY;
+    viewport.classList.add('is-dragging'); viewport.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const dx = event.clientX - startX; const dy = event.clientY - startY;
+    if (Math.hypot(dx, dy) > 5) moved = true;
+    panX = originX + dx; panY = originY + dy; clampPan();
+  });
+  const endPan = (event) => {
+    if (!dragging) return;
+    dragging = false; viewport.classList.remove('is-dragging');
+    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+  };
+  viewport.addEventListener('pointerup', endPan);
+  viewport.addEventListener('pointercancel', endPan);
+  viewport.addEventListener('click', (event) => {
+    if (!moved) return;
+    event.preventDefault(); event.stopPropagation(); moved = false;
+  }, true);
+  viewport.addEventListener('keydown', (event) => {
+    if (window.innerWidth > 620 || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === 'ArrowLeft') panX += 34; if (event.key === 'ArrowRight') panX -= 34;
+    if (event.key === 'ArrowUp') panY += 34; if (event.key === 'ArrowDown') panY -= 34;
+    clampPan();
+  });
+  window.addEventListener('resize', centerCanvas, { passive: true });
 });
 
 const animateCapabilityGraph = (graph) => {
-  if (prefersReducedMotion.matches || window.innerWidth <= 620) return;
+  if (prefersReducedMotion.matches) return;
   const nodes = [...graph.querySelectorAll('.capability-node')];
   const positions = new Map();
   const lines = [...graph.querySelectorAll('.link-web line')];
   const pulses = [...graph.querySelectorAll('.capability-pulse')];
   let graphVisible = false;
+  let previousFrame = 0;
   new IntersectionObserver(([entry]) => { graphVisible = entry.isIntersecting; }, { rootMargin: '180px 0px' }).observe(graph);
   const tick = (time) => {
     if (!document.body.contains(graph)) return;
     if (!graphVisible || document.hidden) { requestAnimationFrame(tick); return; }
+    const frameInterval = window.innerWidth <= 620 ? 25 : 0;
+    if (time - previousFrame < frameInterval) { requestAnimationFrame(tick); return; }
+    previousFrame = time;
     nodes.forEach((node) => {
       const phase = Number(node.dataset.phase);
       const x = Number(node.dataset.x) * 10 + Math.sin(time / 2300 + phase) * 7;
