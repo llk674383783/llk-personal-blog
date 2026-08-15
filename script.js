@@ -127,48 +127,80 @@ document.querySelectorAll('[data-capability-graph-host]').forEach((host) => {
   });
   const hint = document.createElement('p');
   hint.className = 'capability-hint mono';
-  hint.innerHTML = '<span class="desktop-hint">HOVER A NODE / 查看能力说明</span><span class="mobile-hint">拖动画布 · 点击节点 / 查看能力说明</span>';
+  hint.innerHTML = '<span class="desktop-hint">HOVER A NODE / 查看能力说明</span><span class="mobile-hint">拖动 · 双指缩放 · 点击节点</span>';
   const viewport = document.createElement('div');
   viewport.className = 'capability-viewport';
   viewport.dataset.capabilityViewport = '';
   viewport.tabIndex = 0;
   viewport.setAttribute('aria-label', '可拖动的能力脉络图');
   viewport.appendChild(graph);
+  const zoomControls = document.createElement('div');
+  zoomControls.className = 'capability-zoom-controls';
+  zoomControls.innerHTML = '<button type="button" data-capability-zoom="out" aria-label="缩小能力图">−</button><button type="button" data-capability-zoom="in" aria-label="放大能力图">＋</button>';
+  viewport.appendChild(zoomControls);
   host.replaceWith(viewport, hint);
 });
 
 document.querySelectorAll('[data-capability-viewport]').forEach((viewport) => {
   const graph = viewport.querySelector('[data-capability-graph]');
-  let panX = 0; let panY = 0; let startX = 0; let startY = 0; let originX = 0; let originY = 0; let dragging = false; let moved = false;
+  const pointers = new Map();
+  let panX = 0; let panY = 0; let zoom = .72; let startX = 0; let startY = 0; let originX = 0; let originY = 0;
+  let pinchDistance = 0; let pinchZoom = zoom; let pinchContentX = 0; let pinchContentY = 0; let dragging = false; let moved = false;
   const clampPan = () => {
-    const minX = Math.min(0, viewport.clientWidth - graph.offsetWidth);
-    const minY = Math.min(0, viewport.clientHeight - graph.offsetHeight);
+    const minX = Math.min(0, viewport.clientWidth - graph.offsetWidth * zoom);
+    const minY = Math.min(0, viewport.clientHeight - graph.offsetHeight * zoom);
     panX = Math.max(minX, Math.min(0, panX));
     panY = Math.max(minY, Math.min(0, panY));
     graph.style.setProperty('--pan-x', `${panX}px`);
     graph.style.setProperty('--pan-y', `${panY}px`);
+    graph.style.setProperty('--canvas-scale', String(zoom));
+  };
+  const zoomAt = (nextZoom, clientX, clientY) => {
+    const rect = viewport.getBoundingClientRect();
+    const pointX = clientX - rect.left; const pointY = clientY - rect.top;
+    const contentX = (pointX - panX) / zoom; const contentY = (pointY - panY) / zoom;
+    zoom = Math.max(.5, Math.min(1.55, nextZoom));
+    panX = pointX - contentX * zoom; panY = pointY - contentY * zoom; clampPan();
   };
   const centerCanvas = () => {
-    if (window.innerWidth > 620) { panX = 0; panY = 0; clampPan(); return; }
-    panX = (viewport.clientWidth - graph.offsetWidth) / 2;
-    panY = (viewport.clientHeight - graph.offsetHeight) / 2;
+    if (window.innerWidth > 620) { zoom = 1; panX = 0; panY = 0; clampPan(); return; }
+    zoom = .72;
+    panX = (viewport.clientWidth - graph.offsetWidth * zoom) / 2;
+    panY = (viewport.clientHeight - graph.offsetHeight * zoom) / 2;
     clampPan();
   };
   requestAnimationFrame(centerCanvas);
   viewport.addEventListener('pointerdown', (event) => {
-    if (window.innerWidth > 620 || event.button !== 0) return;
-    dragging = true; moved = false; startX = event.clientX; startY = event.clientY; originX = panX; originY = panY;
+    if (window.innerWidth > 620 || event.button !== 0 || event.target.closest('[data-capability-zoom]')) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    dragging = true; moved = false;
+    if (pointers.size === 1) { startX = event.clientX; startY = event.clientY; originX = panX; originY = panY; }
+    if (pointers.size === 2) {
+      const [a,b] = [...pointers.values()]; const rect = viewport.getBoundingClientRect();
+      pinchDistance = Math.hypot(b.x - a.x, b.y - a.y); pinchZoom = zoom;
+      const midX = (a.x + b.x) / 2 - rect.left; const midY = (a.y + b.y) / 2 - rect.top;
+      pinchContentX = (midX - panX) / zoom; pinchContentY = (midY - panY) / zoom;
+    }
     viewport.classList.add('is-dragging'); viewport.setPointerCapture(event.pointerId);
   });
   viewport.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
-    const dx = event.clientX - startX; const dy = event.clientY - startY;
-    if (Math.hypot(dx, dy) > 5) moved = true;
-    panX = originX + dx; panY = originY + dy; clampPan();
+    if (!dragging || !pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size >= 2) {
+      const [a,b] = [...pointers.values()]; const rect = viewport.getBoundingClientRect();
+      const distance = Math.hypot(b.x - a.x, b.y - a.y); const midX = (a.x + b.x) / 2 - rect.left; const midY = (a.y + b.y) / 2 - rect.top;
+      zoom = Math.max(.5, Math.min(1.55, pinchZoom * distance / Math.max(pinchDistance,1)));
+      panX = midX - pinchContentX * zoom; panY = midY - pinchContentY * zoom; moved = true; clampPan();
+    } else {
+      const dx = event.clientX - startX; const dy = event.clientY - startY;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      panX = originX + dx; panY = originY + dy; clampPan();
+    }
   });
   const endPan = (event) => {
-    if (!dragging) return;
-    dragging = false; viewport.classList.remove('is-dragging');
+    pointers.delete(event.pointerId);
+    if (pointers.size === 1) { const [remaining] = pointers.values(); startX = remaining.x; startY = remaining.y; originX = panX; originY = panY; }
+    if (!pointers.size) { dragging = false; viewport.classList.remove('is-dragging'); }
     if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
   };
   viewport.addEventListener('pointerup', endPan);
@@ -177,6 +209,15 @@ document.querySelectorAll('[data-capability-viewport]').forEach((viewport) => {
     if (!moved) return;
     event.preventDefault(); event.stopPropagation(); moved = false;
   }, true);
+  viewport.addEventListener('wheel', (event) => {
+    if (window.innerWidth > 620) return;
+    event.preventDefault(); zoomAt(zoom * Math.exp(-event.deltaY * .0015), event.clientX, event.clientY);
+  }, { passive: false });
+  viewport.querySelectorAll('[data-capability-zoom]').forEach((button) => button.addEventListener('click', () => {
+    const direction = button.dataset.capabilityZoom === 'in' ? 1 : -1;
+    const rect = viewport.getBoundingClientRect();
+    zoomAt(zoom * (direction > 0 ? 1.18 : .85), rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }));
   viewport.addEventListener('keydown', (event) => {
     if (window.innerWidth > 620 || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
     event.preventDefault();
